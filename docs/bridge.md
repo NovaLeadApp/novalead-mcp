@@ -8,11 +8,13 @@ The receiving bridge verifies the exact issuer, audience, algorithm, expiry, req
 
 ## OAuth issuer
 
-The issuer uses Authorization Code with PKCE S256 and one pre-registered public client. It exposes RFC 8414 discovery and uses the exact MCP URL as the OAuth resource. The supported permission is `widget:read`. Authorization goes through the NovaLead cabinet. The cabinet shows the application, the eligible businesses and the permission before asking the signed-in owner to approve.
+The issuer uses Authorization Code with PKCE S256 and one pre-registered public client. It exposes RFC 8414 discovery and uses the exact MCP URL as the OAuth resource. The cabinet asks the signed-in owner to choose a business and approve `widget:read`. The owner may also opt in to `widget:prepare`.
 
 The cabinet submits its consent receipt in a form POST to the issuer. The issuer validates the cabinet origin and the original OAuth interaction cookie, then redeems the receipt through a separate authenticated bridge. NovaLead records consent and issues one grant per approved interaction. The requester receives an opaque five-minute access token and a rotating refresh token that renews access within a one-hour OAuth grant. NovaLead checks its own grant, the owner's session, business and current permissions on every tool call. Revoking the connection in the cabinet blocks tool calls immediately.
 
 Build both services with `pnpm build`. Start the MCP resource with `pnpm start` and the issuer with `pnpm start:issuer`. Provide settings via the deployment's secret store and run each process behind an HTTPS ingress. The issuer listens on loopback.
+
+With opt-in `widget:prepare`, `prepare_widget_design` returns an owner confirmation link for the selected widget and exact base revision. Reuse its `requestKey` with the same input. `get_widget_design_status` reports its pending, published or expired state. Publication runs in the authenticated NovaLead cabinet. The same confirmation returns its original revision. A changed widget, expired or revoked grant, or an active editor draft stops publication. The synthetic local full-launch tools use demo data.
 
 | Issuer setting | Purpose |
 |---|---|
@@ -28,8 +30,12 @@ Build both services with `pnpm build`. Start the MCP resource with `pnpm start` 
 | `MCP_OAUTH_STATE_REDIS_URL` | Dedicated Redis 7 or later with persistence and no eviction, over TLS or loopback |
 | `MCP_NOVALEAD_ISSUER_BRIDGE_URL` | Private HTTPS base URL ending in `/internal/mcp/oauth/v1/` |
 | `MCP_OAUTH_ISSUER_PROOF_KEY` | Base64url-encoded 32-byte key shared with NovaLead for this bridge |
-| `PORT` | Issuer listener, default 3189 |
+| `HOST`, `PORT` | Issuer listener, defaulting to loopback and 3189 |
 
 Use the discovered introspection endpoint in `MCP_OAUTH_INTROSPECTION_URL` and encode the confidential client's `id:secret` as base64 for `MCP_OAUTH_INTROSPECTION_BASIC`. Match the configured issuer and resource URLs across the two processes. Register the canonical cabinet, for example `https://novalead.ru`, and an issuer within the same site so the browser sends its interaction cookie on the cabinet's form submission. Preserve the canonical Host header, and keep both NovaLead bridge paths behind the private ingress. Store the issuer proof key, tool bridge proof key and cabinet consent key as distinct credentials.
+
+For a pre-registered Codex client, configure its URL and public client ID with `codex mcp add novalead --url https://mcp.example.com/mcp --oauth-client-id YOUR_CLIENT_ID`. Register the callback printed by Codex and match the configured listener port. Use `codex mcp login novalead` to open the cabinet consent screen.
+
+In containers, use an explicit bind address on a private network and publish only the HTTPS proxy. Pass secrets at runtime. Start the server and issuer as separate processes and use a persisted Redis database for the issuer.
 
 CI runs the OAuth round trip and token replay regression with an isolated Redis service. The public repository uses synthetic cabinet and workspace fixtures. The official MCP client registration and real-workspace smoke test are part of the service rollout.

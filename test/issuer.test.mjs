@@ -63,6 +63,7 @@ test("OAuth with cabinet approval, PKCE, refresh and a distinct browser session"
   const privateKey = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ format: "jwk" })
   const calls = []
   let approved = true
+  let allowProposals = false
   const redis = redisSocket ? new Redis(redisSocket) : new Redis(redisUrl)
   const adapter = redisIssuerAdapter(redis, "mcp-fixture:" + randomUUID())
   const { server, provider } = createNovaLeadIssuer({
@@ -77,7 +78,10 @@ test("OAuth with cabinet approval, PKCE, refresh and a distinct browser session"
         assert.equal(requestingClient, clientId)
         assert.equal(submittedReceipt, receipt)
         calls.push(uid)
-        return approved ? { decision: "approved", ...identity } : { decision: "denied" }
+        return approved ? {
+          decision: "approved", ...identity,
+          ...(allowProposals ? { scopes: ["widget:read", "widget:prepare"] } : {})
+        } : { decision: "denied" }
       }
     }
   })
@@ -111,13 +115,13 @@ test("OAuth with cabinet approval, PKCE, refresh and a distinct browser session"
     return response
   }
 
-  async function ask() {
+  async function ask(scope = "widget:read") {
     const verifier = randomBytes(32).toString("base64url")
     const state = randomBytes(16).toString("base64url")
     const authorize = new URL(metadata.authorization_endpoint)
     authorize.search = new URLSearchParams({
       response_type: "code", client_id: clientId, redirect_uri: redirectUri.href,
-      scope: "widget:read", resource: resource.href, state, code_challenge_method: "S256",
+      scope, resource: resource.href, state, code_challenge_method: "S256",
       code_challenge: createHash("sha256").update(verifier).digest("base64url")
     }).toString()
     const auth = await browse(authorize)
@@ -189,6 +193,20 @@ test("OAuth with cabinet approval, PKCE, refresh and a distinct browser session"
   const replay = await grant({ grant_type: "refresh_token", refresh_token: tokens.refresh_token })
   assert.equal(replay.status, 400)
   assert.equal(await verify(renewed.access_token), null)
+
+  allowProposals = true
+  const delegated = await ask("widget:read widget:prepare")
+  const delegatedCode = (await complete(delegated)).get("code")
+  assert.ok(delegatedCode)
+  const delegatedTokens = await grant({ ...exchange, code: delegatedCode, code_verifier: delegated.verifier }).then(item => item.json())
+  assert.deepEqual((await verify(delegatedTokens.access_token))?.principal, { ...identity, clientId, scopes: ["widget:read", "widget:prepare"] })
+
+  allowProposals = false
+  const readOnly = await ask("widget:read widget:prepare")
+  const readOnlyCode = (await complete(readOnly)).get("code")
+  assert.ok(readOnlyCode)
+  const readOnlyTokens = await grant({ ...exchange, code: readOnlyCode, code_verifier: readOnly.verifier }).then(item => item.json())
+  assert.deepEqual((await verify(readOnlyTokens.access_token))?.principal, { ...identity, clientId, scopes: ["widget:read"] })
 
   approved = false
   const refused = await complete(await ask())

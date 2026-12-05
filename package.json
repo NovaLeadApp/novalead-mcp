@@ -28,6 +28,7 @@
     "@modelcontextprotocol/client": "2.4.0",
     "@types/node": "24.10.1",
     "@types/oidc-provider": "9.16.0",
+    "socket.io-client": "4.8.3",
     "typescript": "5.9.3"
   }
 }

@@ -19,6 +19,9 @@ export function createDemoBackend(): Backend {
     async execute(name, input, principal, requestId) {
       if (!principal.scopes.includes(tools[name].scope)) throw new ToolFailure("SCOPE_REQUIRED")
       switch (name) {
+        case "prepare_widget_design":
+        case "get_widget_design_status":
+          throw new ToolFailure("UNAVAILABLE")
         case "get_workspace_context":
           return {
             businessId: principal.businessId,

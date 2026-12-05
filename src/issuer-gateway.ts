@@ -5,7 +5,10 @@ import { boundedJson } from "./upstream.js"
 const identifier = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/)
 const approval = z.discriminatedUnion("decision", [
   z.strictObject({ decision: z.literal("denied") }),
-  z.strictObject({ decision: z.literal("approved"), accountId: identifier, businessId: identifier, grantId: identifier })
+  z.strictObject({
+    decision: z.literal("approved"), accountId: identifier, businessId: identifier, grantId: identifier,
+    scopes: z.tuple([z.literal("widget:read"), z.literal("widget:prepare")]).optional()
+  })
 ])
 
 export type NovaLeadApproval = z.infer<typeof approval>

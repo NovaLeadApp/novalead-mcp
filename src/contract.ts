@@ -17,7 +17,10 @@ export const principalSchema = z.strictObject({
 })
 export type Principal = z.infer<typeof principalSchema>
 
-const installation = z.strictObject({ id: identifier, name: shortText, revision: z.number().int().nonnegative() })
+const installation = z.strictObject({
+  id: identifier, name: shortText, revision: z.number().int().nonnegative(),
+  latestRevision: z.number().int().nonnegative().optional()
+})
 const settings = z.strictObject({
   title: shortText,
   greeting: z.string().trim().min(1).max(1000),
@@ -41,6 +44,16 @@ const operation = z.strictObject({
   requestId: identifier
 })
 
+const designProposal = z.strictObject({
+  operationId: z.uuid(),
+  installationId: identifier,
+  expectedRevision: z.number().int().nonnegative(),
+  status: z.enum(["awaiting_confirmation", "published", "expired"]),
+  expiresAt: z.iso.datetime(),
+  publishedRevision: z.number().int().nonnegative().nullable(),
+  confirmationUrl: httpsUrl
+})
+
 const entry = <I extends z.ZodObject, O extends z.ZodObject>(
   scope: Scope,
   description: string,
@@ -60,6 +73,28 @@ export const tools = {
       installations: z.array(installation).max(100),
       capabilities: z.array(mode).max(2)
     }),
+    true
+  ),
+  prepare_widget_design: entry(
+    "widget:prepare",
+    "Propose appearance changes to an existing NovaLead widget. Use its ID and latestRevision (or revision when absent) from get_workspace_context, and a stable requestKey for retries. Share confirmationUrl with the owner, who can review and publish the exact changes in NovaLead. This tool cannot publish.",
+    z.strictObject({
+      installationId: identifier,
+      requestKey: identifier,
+      expectedRevision: z.number().int().nonnegative().max(2_000_000_000),
+      changes: z.strictObject({
+        title: z.string().trim().min(1).max(60).optional(),
+        greeting: z.string().trim().min(1).max(160).optional(),
+        primaryColor: z.string().regex(/^#[0-9a-f]{6}$/i).optional()
+      }).refine((value) => Object.keys(value).length > 0)
+    }),
+    designProposal
+  ),
+  get_widget_design_status: entry(
+    "widget:prepare",
+    "Check whether the owner has published a widget appearance proposal, and get the resulting revision.",
+    z.strictObject({ operationId: z.uuid() }),
+    designProposal,
     true
   ),
   prepare_widget_launch: entry(

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NovaLead Chat API example</title>
+  <script defer src="/socket.io.js"></script>
+  <script type="module" src="/chat.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Chat with support</h1>
+    <p role="status" id="status">Connecting to NovaLead…</p>
+    <ol aria-label="Messages" id="history" role="log"></ol>
+    <form id="message">
+      <label for="text">Message</label>
+      <input id="text" name="text" maxlength="2000" required disabled>
+      <button id="send" disabled>Send</button>
+    </form>
+    <button id="end" type="button" disabled>End session</button>
+  </main>
+</body>
+</html>

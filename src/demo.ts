@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto"
-import { scopes } from "./contract.js"
+import { scopes, tools } from "./contract.js"
+import type { ToolName } from "./contract.js"
 import { createDemoBackend } from "./demo-backend.js"
 import { createNovaLeadHttpServer } from "./http.js"
 
@@ -13,6 +14,7 @@ const resource = new URL("http://127.0.0.1:" + port + "/mcp")
 const expected = Buffer.from(token)
 const server = createNovaLeadHttpServer({
   resource,
+  enabledTools: (Object.keys(tools) as ToolName[]).filter((name) => name !== "prepare_widget_design" && name !== "get_widget_design_status"),
   backend: createDemoBackend(),
   async verifyToken(value) {
     const provided = Buffer.from(value)

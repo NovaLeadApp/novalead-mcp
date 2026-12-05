@@ -56,7 +56,7 @@ export function createNovaLeadIssuer(options: IssuerOptions) {
         enabled: true,
         getResourceServerInfo: (_ctx, indicator, client) => {
           if (indicator !== resource.href || client.clientId !== clientId) throw new errors.InvalidTarget("Unregistered resource")
-          return { scope, audience: resource.href, accessTokenFormat: "opaque", accessTokenTTL: 300 }
+          return { scope: scope + " widget:prepare", audience: resource.href, accessTokenFormat: "opaque", accessTokenTTL: 300 }
         }
       }
     },
@@ -130,7 +130,8 @@ export function createNovaLeadIssuer(options: IssuerOptions) {
     }
     const accountId = encodeIdentity(result)
     const grant = new provider.Grant({ accountId, clientId })
-    grant.addResourceScope(resource.href, scope)
+    grant.addResourceScope(resource.href, result.scopes?.join(" ") ?? scope)
+    if (!result.scopes?.includes("widget:prepare")) grant.rejectResourceScope(resource.href, "widget:prepare")
     await provider.interactionFinished(req, res, {
       novalead_consent: {},
       login: { accountId, remember: false },

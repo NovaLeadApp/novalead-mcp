@@ -35,11 +35,11 @@ The demo stores drafts in memory. It does not publish to NovaLead, visit a websi
 | `get_widget_installation`   | Get a loader URL or custom chat connection details | `widget:read`    |
 | `check_widget_installation` | Read evidence for an installation on a page        | `widget:test`    |
 
-Visitor messages use a separate chat API and Socket.IO transport. This server controls installation, configuration and verification.
+Visitor messages use Chat API and Socket.IO. See the [standalone browser example and server-side session examples](examples/chat-api/README.md).
 
 ## Hosted integration
 
-The hosted entry point exposes the workspace and published widget reads. Run it alongside the OAuth issuer with a pre-registered MCP client and a private NovaLead bridge. The NovaLead account owner selects a business and approves `widget:read` in the cabinet. The owner can revoke access on the [MCP connections page](https://novalead.ru/developers/mcp). The official endpoint is in development.
+The hosted entry point reads the selected workspace, published widgets, and enabled Chat API installations. For a custom chat, call `get_widget_installation` with the widget ID from `get_workspace_context` and `mode: "custom_chat"`. The response contains the public installation ID, address, supported visitor mode, and settings revision. The NovaLead account owner can opt in to `widget:prepare`, which enables `prepare_widget_design` and `get_widget_design_status`. A proposal contains a title, greeting or primary color for an existing widget. The owner opens the returned link, reviews the before and after values, and publishes the exact change in NovaLead. The agent can check the resulting revision. Owners can revoke access on the [MCP connections page](https://novalead.ru/developers/mcp). The official endpoint is in development.
 
 | Setting                           | Purpose                                                           |
 | --------------------------------- | ----------------------------------------------------------------- |
@@ -51,7 +51,7 @@ The hosted entry point exposes the workspace and published widget reads. Run it 
 | `MCP_NOVALEAD_BRIDGE_SIGNING_KEY` | Base64url-encoded 32-byte service key provisioned by the operator |
 | `HOST`, `PORT`                    | Bind address and port, defaulting to loopback and 3188            |
 
-See the service and issuer settings in the [hosted bridge contract](docs/bridge.md).
+See the service and issuer settings in the [hosted bridge contract](docs/bridge.md). Build the hosted image with `docker build -t novalead-mcp:0.1.0-alpha.0 .`. The image runs the MCP service by default. Run the same image with `node dist/issuer-main.js` for the issuer.
 
 ## License
 

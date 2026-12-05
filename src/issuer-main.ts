@@ -72,7 +72,7 @@ const { server } = createNovaLeadIssuer({
   gateway: createIssuerGateway(bridge, Buffer.from(signingKey, "base64url"))
 })
 
-server.listen(port, "127.0.0.1")
+server.listen(port, process.env.HOST ?? "127.0.0.1")
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
     server.close(() => redis.disconnect())
