@@ -20,7 +20,10 @@ const server = createNovaLeadHttpServer({
     return {
       expiresAt: Math.floor(Date.now() / 1000) + 60,
       principal: {
-        grantId: "demo-grant", businessId: "demo-business", accountId: "demo-owner", clientId: "demo",
+        grantId: "demo-grant",
+        businessId: "demo-business",
+        accountId: "demo-owner",
+        clientId: "demo",
         scopes: [...scopes]
       }
     }

@@ -30,9 +30,10 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invali
 const server = createNovaLeadHttpServer({
   resource,
   issuer,
+  enabledTools: ["get_workspace_context", "get_widget_installation"],
   backend: createRemoteBackend({ url, signingKey }),
   verifyToken: createOAuthVerifier({ introspectionUrl, issuer, resource, credentials }),
-  reportFailure: requestId => process.stderr.write(JSON.stringify({ event: "mcp_tool_failed", requestId }) + "\n")
+  reportFailure: (requestId) => process.stderr.write(JSON.stringify({ event: "mcp_tool_failed", requestId }) + "\n")
 })
 
 server.listen(port, process.env.HOST ?? "127.0.0.1")

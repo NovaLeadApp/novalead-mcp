@@ -25,31 +25,31 @@ The demo stores drafts in memory. It does not publish to NovaLead, visit a websi
 
 ## Tools
 
-| Tool | Purpose | Scope |
-| --- | --- | --- |
-| `get_workspace_context` | Read the authorized business and its installations | `widget:read` |
-| `prepare_widget_launch` | Create a launch draft | `widget:prepare` |
-| `get_widget_launch_status` | Check an operation and its next action | `widget:read` |
-| `test_widget_launch` | Request an isolated test of a draft revision | `widget:test` |
-| `apply_widget_launch` | Request publication of the exact approved revision | `widget:publish` |
-| `get_widget_installation` | Get a loader URL or custom chat connection details | `widget:read` |
-| `check_widget_installation` | Read evidence for an installation on a page | `widget:test` |
+| Tool                        | Purpose                                            | Scope            |
+| --------------------------- | -------------------------------------------------- | ---------------- |
+| `get_workspace_context`     | Read the authorized business and its installations | `widget:read`    |
+| `prepare_widget_launch`     | Create a launch draft                              | `widget:prepare` |
+| `get_widget_launch_status`  | Check an operation and its next action             | `widget:read`    |
+| `test_widget_launch`        | Request an isolated test of a draft revision       | `widget:test`    |
+| `apply_widget_launch`       | Request publication of the exact approved revision | `widget:publish` |
+| `get_widget_installation`   | Get a loader URL or custom chat connection details | `widget:read`    |
+| `check_widget_installation` | Read evidence for an installation on a page        | `widget:test`    |
 
 Visitor messages use a separate chat API and Socket.IO transport. This server controls installation, configuration and verification.
 
 ## Hosted integration
 
-The hosted entry point expects a trusted OAuth authorization server and a private NovaLead bridge. An official endpoint for real accounts is still in development. Hosting the demo does not grant access to NovaLead accounts.
+The hosted entry point exposes the workspace and published widget reads. It expects a trusted OAuth authorization server and a private NovaLead bridge. An official endpoint for real accounts is still in development. Hosting the demo does not grant access to NovaLead accounts.
 
-| Setting | Purpose |
-| --- | --- |
-| `MCP_RESOURCE_URL` | Canonical HTTPS MCP endpoint, including its path |
-| `MCP_OAUTH_ISSUER` | OAuth issuer URI |
-| `MCP_OAUTH_INTROSPECTION_URL` | HTTPS endpoint on the OAuth issuer origin |
-| `MCP_OAUTH_INTROSPECTION_BASIC` | Base64-encoded confidential client credentials for introspection |
-| `MCP_NOVALEAD_BRIDGE_URL` | HTTPS endpoint of the private NovaLead bridge |
+| Setting                           | Purpose                                                           |
+| --------------------------------- | ----------------------------------------------------------------- |
+| `MCP_RESOURCE_URL`                | Canonical HTTPS MCP endpoint, including its path                  |
+| `MCP_OAUTH_ISSUER`                | OAuth issuer URI                                                  |
+| `MCP_OAUTH_INTROSPECTION_URL`     | HTTPS endpoint on the OAuth issuer origin                         |
+| `MCP_OAUTH_INTROSPECTION_BASIC`   | Base64-encoded confidential client credentials for introspection  |
+| `MCP_NOVALEAD_BRIDGE_URL`         | HTTPS endpoint of the private NovaLead bridge                     |
 | `MCP_NOVALEAD_BRIDGE_SIGNING_KEY` | Base64url-encoded 32-byte service key provisioned by the operator |
-| `HOST`, `PORT` | Bind address and port, defaulting to loopback and 3188 |
+| `HOST`, `PORT`                    | Bind address and port, defaulting to loopback and 3188            |
 
 Do not place production credentials in a tracked file or connect the demo to a live workspace. See [the bridge contract](docs/bridge.md) for the trust boundary.
 

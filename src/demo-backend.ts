@@ -4,7 +4,11 @@ import { ToolFailure, tools } from "./contract.js"
 
 type Operation = ToolOutput<"get_widget_launch_status">
 type Installation = ToolOutput<"get_widget_installation">
-type Draft = { businessId: string; operation: Operation; input: ReturnType<typeof tools.prepare_widget_launch.input.parse> }
+type Draft = {
+  businessId: string
+  operation: Operation
+  input: ReturnType<typeof tools.prepare_widget_launch.input.parse>
+}
 
 export function createDemoBackend(): Backend {
   const drafts = new Map<string, Draft>()
@@ -20,9 +24,11 @@ export function createDemoBackend(): Backend {
             businessId: principal.businessId,
             name: "Synthetic NovaLead workspace",
             installations: Array.from(published.values())
-              .filter(item => item.businessId === principal.businessId)
+              .filter((item) => item.businessId === principal.businessId)
               .map(({ operation, input: draft }) => ({
-                id: operation.installationId, name: draft.settings.title, revision: operation.revision
+                id: operation.installationId,
+                name: draft.settings.title,
+                revision: operation.revision
               })),
             capabilities: ["embed", "custom_chat"]
           }
@@ -65,7 +71,8 @@ export function createDemoBackend(): Backend {
           return mutate(principal, name, value, () => {
             const draft = findDraft(value.operationId, principal)
             const current = draft.operation
-            if (current.revision !== value.expectedRevision || current.stage !== "test") throw new ToolFailure("CONFLICT")
+            if (current.revision !== value.expectedRevision || current.stage !== "test")
+              throw new ToolFailure("CONFLICT")
             const id = current.installationId ?? randomUUID()
             const previous = published.get(id)
             if (previous && previous.operation.revision !== current.revision - 1) throw new ToolFailure("CONFLICT")
@@ -84,9 +91,14 @@ export function createDemoBackend(): Backend {
             identityMode: draft.input.settings.identityMode,
             documentationUrl: "https://demo.example.invalid/docs"
           }
-          return value.mode === "embed"
-            ? { ...result, loaderUrl: "https://demo.example.invalid/widget/" + value.installationId }
-            : { ...result, apiBaseUrl: "https://demo.example.invalid/v1/chat/installations/" + value.installationId }
+          if (value.mode === "custom_chat") {
+            return {
+              ...result,
+              apiBaseUrl: "https://demo.example.invalid/v1/chat/installations/" + value.installationId
+            }
+          }
+          const loaderUrl = "https://demo.example.invalid/widget/" + value.installationId
+          return { ...result, loaderUrl, embedCode: '<script async src="' + loaderUrl + '"></script>' }
         }
         case "check_widget_installation": {
           const value = tools.check_widget_installation.input.parse(input)
@@ -95,7 +107,9 @@ export function createDemoBackend(): Backend {
             installationId: value.installationId,
             checkedUrl: value.websiteUrl,
             originAllowed: draft.input.settings.allowedOrigins.includes(new URL(value.websiteUrl).origin),
-            scriptDetected: null, browserVerified: null, conversationVerified: null
+            scriptDetected: null,
+            browserVerified: null,
+            conversationVerified: null
           }
         }
       }

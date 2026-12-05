@@ -13,16 +13,21 @@ const authorization = z.object({
   client_id: z.string(),
   grant_id: z.string(),
   business_id: z.string(),
-  scope: z.string().max(512)
+  scope: z.string().max(512),
+  token_type: z.string().optional(),
+  cnf: z.unknown().optional()
 })
 
-export function createOAuthVerifier(config: {
-  introspectionUrl: URL
-  issuer: URL
-  resource: URL
-  credentials: string
-}, fetcher: typeof fetch = fetch): VerifyToken {
-  return async token => {
+export function createOAuthVerifier(
+  config: {
+    introspectionUrl: URL
+    issuer: URL
+    resource: URL
+    credentials: string
+  },
+  fetcher: typeof fetch = fetch
+): VerifyToken {
+  return async (token) => {
     const response = await fetcher(config.introspectionUrl, {
       method: "POST",
       headers: {
@@ -42,7 +47,13 @@ export function createOAuthVerifier(config: {
     if (!result.success) return null
     const grant = result.data
     const audience = typeof grant.aud === "string" ? grant.aud : grant.aud[0]
-    if (grant.iss !== config.issuer.href || audience !== config.resource.href) return null
+    if (
+      grant.iss !== config.issuer.href ||
+      audience !== config.resource.href ||
+      (grant.token_type !== undefined && grant.token_type.toLowerCase() !== "bearer") ||
+      grant.cnf !== undefined
+    )
+      return null
     const principal = principalSchema.safeParse({
       grantId: grant.grant_id,
       accountId: grant.sub,
@@ -54,10 +65,13 @@ export function createOAuthVerifier(config: {
   }
 }
 
-export function createRemoteBackend(config: {
-  url: URL
-  signingKey: Buffer
-}, fetcher: typeof fetch = fetch): Backend {
+export function createRemoteBackend(
+  config: {
+    url: URL
+    signingKey: Buffer
+  },
+  fetcher: typeof fetch = fetch
+): Backend {
   return {
     async execute(name, input, principal, requestId) {
       if (!principal.scopes.includes(tools[name].scope)) throw new ToolFailure("SCOPE_REQUIRED")

@@ -23,7 +23,10 @@ const settings = z.strictObject({
   greeting: z.string().trim().min(1).max(1000),
   language: z.enum(["ru", "en"]),
   primaryColor: z.string().regex(/^#[0-9a-f]{6}$/i),
-  allowedOrigins: z.array(httpsUrl.refine(value => new URL(value).origin === value)).min(1).max(20),
+  allowedOrigins: z
+    .array(httpsUrl.refine((value) => new URL(value).origin === value))
+    .min(1)
+    .max(20),
   identityMode: z.enum(["guest", "identified", "both"])
 })
 
@@ -39,11 +42,16 @@ const operation = z.strictObject({
 })
 
 const entry = <I extends z.ZodObject, O extends z.ZodObject>(
-  scope: Scope, description: string, input: I, output: O, readOnly = false
+  scope: Scope,
+  description: string,
+  input: I,
+  output: O,
+  readOnly = false
 ) => ({ scope, description, input, output, readOnly })
 
 export const tools = {
-  get_workspace_context: entry("widget:read",
+  get_workspace_context: entry(
+    "widget:read",
     "Read the authorized NovaLead business and its chat installations. Call this first to select an existing installation.",
     z.strictObject({}),
     z.strictObject({
@@ -51,8 +59,11 @@ export const tools = {
       name: shortText,
       installations: z.array(installation).max(100),
       capabilities: z.array(mode).max(2)
-    }), true),
-  prepare_widget_launch: entry("widget:prepare",
+    }),
+    true
+  ),
+  prepare_widget_launch: entry(
+    "widget:prepare",
     "Save a launch draft for a new or existing chat installation. Use an existing installation ID from get_workspace_context, and reuse requestKey when retrying the same input. Does not publish changes.",
     z.strictObject({
       installationId: identifier.optional(),
@@ -60,23 +71,39 @@ export const tools = {
       mode,
       websiteUrl: httpsUrl,
       settings
-    }), operation),
-  get_widget_launch_status: entry("widget:read",
+    }),
+    operation
+  ),
+  get_widget_launch_status: entry(
+    "widget:read",
     "Read the last committed status of a launch operation. Follow nextAction, including owner confirmation when required.",
-    z.strictObject({ operationId: identifier }), operation, true),
-  test_widget_launch: entry("widget:test",
+    z.strictObject({ operationId: identifier }),
+    operation,
+    true
+  ),
+  test_widget_launch: entry(
+    "widget:test",
     "Test one draft revision on isolated questions. Use this before applying the draft. Does not send messages to customers.",
     z.strictObject({
       operationId: identifier,
       expectedRevision: z.number().int().nonnegative(),
       requestKey: identifier,
       questions: z.array(z.string().trim().min(1).max(500)).min(1).max(5)
-    }), operation),
-  apply_widget_launch: entry("widget:publish",
+    }),
+    operation
+  ),
+  apply_widget_launch: entry(
+    "widget:publish",
     "Publish the exact draft revision after the backend has verified owner confirmation. Reuse the same requestKey for the same attempt. If confirmation is requested, present confirmationUrl to the owner.",
-    z.strictObject({ operationId: identifier, expectedRevision: z.number().int().nonnegative(), requestKey: identifier }),
-    operation),
-  get_widget_installation: entry("widget:read",
+    z.strictObject({
+      operationId: identifier,
+      expectedRevision: z.number().int().nonnegative(),
+      requestKey: identifier
+    }),
+    operation
+  ),
+  get_widget_installation: entry(
+    "widget:read",
     "Read the canonical installation details for a published installation. Select embed for the script or custom_chat for the visitor API. This never returns signing secrets.",
     z.strictObject({ installationId: identifier, mode }),
     z.strictObject({
@@ -84,11 +111,15 @@ export const tools = {
       revision: z.number().int().nonnegative(),
       mode,
       loaderUrl: httpsUrl.optional(),
+      embedCode: z.string().max(4096).optional(),
       apiBaseUrl: httpsUrl.optional(),
       documentationUrl: httpsUrl,
       identityMode: settings.shape.identityMode
-    }), true),
-  check_widget_installation: entry("widget:test",
+    }),
+    true
+  ),
+  check_widget_installation: entry(
+    "widget:test",
     "Check how one authorized installation is configured for a selected page. Read the separate evidence fields before reporting success. Unknown means the check did not establish the fact.",
     z.strictObject({ installationId: identifier, websiteUrl: httpsUrl }),
     z.strictObject({
@@ -98,7 +129,8 @@ export const tools = {
       scriptDetected: z.boolean().nullable(),
       browserVerified: z.boolean().nullable(),
       conversationVerified: z.boolean().nullable()
-    }))
+    })
+  )
 } as const
 
 export type ToolName = keyof typeof tools
