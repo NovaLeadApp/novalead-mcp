@@ -14,17 +14,20 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "demo": "pnpm build && node dist/demo.js",
     "start": "node dist/main.js",
+    "start:issuer": "node dist/issuer-main.js",
     "test": "pnpm build && node --test test/*.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/node": "2.1.2",
     "@modelcontextprotocol/server": "2.4.0",
+    "ioredis": "5.11.1",
+    "oidc-provider": "9.16.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.4.0",
     "@types/node": "24.10.1",
-    "oidc-provider": "9.16.0",
+    "@types/oidc-provider": "9.16.0",
     "typescript": "5.9.3"
   }
 }

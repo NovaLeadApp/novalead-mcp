@@ -10,6 +10,7 @@ const authorization = z.object({
   aud: z.union([z.string(), z.tuple([z.string()])]),
   exp: z.number().int().positive(),
   sub: z.string(),
+  novalead_account_id: z.string().optional(),
   client_id: z.string(),
   grant_id: z.string(),
   business_id: z.string(),
@@ -56,7 +57,7 @@ export function createOAuthVerifier(
       return null
     const principal = principalSchema.safeParse({
       grantId: grant.grant_id,
-      accountId: grant.sub,
+      accountId: grant.novalead_account_id ?? grant.sub,
       businessId: grant.business_id,
       clientId: grant.client_id,
       scopes: Array.from(new Set(grant.scope.split(/\s+/).filter(Boolean)))
@@ -111,7 +112,7 @@ export function createRemoteBackend(
   }
 }
 
-async function boundedJson(response: Response): Promise<unknown> {
+export async function boundedJson(response: Response): Promise<unknown> {
   const maxBytes = 128 * 1024
   const stream = response.body
   if (!stream || !response.headers.get("content-type")?.startsWith("application/json")) {

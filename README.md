@@ -39,7 +39,7 @@ Visitor messages use a separate chat API and Socket.IO transport. This server co
 
 ## Hosted integration
 
-The hosted entry point exposes the workspace and published widget reads. It expects a trusted OAuth authorization server and a private NovaLead bridge. An official endpoint for real accounts is still in development. Hosting the demo does not grant access to NovaLead accounts.
+The hosted entry point exposes the workspace and published widget reads. Run it alongside the OAuth issuer with a pre-registered MCP client and a private NovaLead bridge. The NovaLead account owner selects a business and approves `widget:read` in the cabinet. The owner can revoke access on the [MCP connections page](https://novalead.ru/developers/mcp). The official endpoint is in development.
 
 | Setting                           | Purpose                                                           |
 | --------------------------------- | ----------------------------------------------------------------- |
@@ -51,7 +51,7 @@ The hosted entry point exposes the workspace and published widget reads. It expe
 | `MCP_NOVALEAD_BRIDGE_SIGNING_KEY` | Base64url-encoded 32-byte service key provisioned by the operator |
 | `HOST`, `PORT`                    | Bind address and port, defaulting to loopback and 3188            |
 
-Do not place production credentials in a tracked file or connect the demo to a live workspace. See [the bridge contract](docs/bridge.md) for the trust boundary.
+See the service and issuer settings in the [hosted bridge contract](docs/bridge.md).
 
 ## License
 
